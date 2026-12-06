@@ -1,0 +1,19 @@
+{
+  "features": [
+    "koi_period",
+    "koi_impact",
+    "koi_duration",
+    "koi_depth",
+    "koi_model_snr"
+  ],
+  "target_mapping": {
+    "CONFIRMED": 1,
+    "CANDIDATE": 1,
+    "FALSE POSITIVE": 0
+  },
+  "model_name": "XGBoost",
+  "dataset": "NASA Exoplanet Archive - Cumulative KOI table",
+  "target_definition": "Archive disposition: confirmed/candidate vs false positive",
+  "random_state": 42,
+  "exported_at_utc": "2026-12-06T16:17:13.106078+00:00"
+}
