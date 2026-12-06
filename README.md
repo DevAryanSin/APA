@@ -2,7 +2,7 @@
 
 **ExoplanetAI** is an end-to-end, scientifically guarded machine learning project for classifying **Kepler Objects of Interest (KOIs)** from the **NASA Exoplanet Archive** into planet-like signals (`CONFIRMED` / `CANDIDATE`) versus astrophysical or instrumental `FALSE POSITIVE` detections.
 
-The core workflow is implemented in [`ExoplanetAI_NASA_Kepler_Classification.ipynb`](ExoplanetAI_NASA_Kepler_Classification.ipynb), accompanied by pinned local dataset snapshots in [`data/`](data/) and the exported screening model artifact in [`models/`](models/).
+The core workflow is implemented in [`ExoplanetAI_NASA_Kepler_Classification.ipynb`](ExoplanetAI_NASA_Kepler_Classification.ipynb), accompanied by pinned local dataset snapshots and the exported screening model artifact in the repository root.
 
 ---
 
@@ -51,12 +51,12 @@ ExoplanetAI models the **NASA Exoplanet Archive's historical KOI disposition lab
 
 ### 2.1 Data Source & Snapshot Files
 
-The notebook queries the **NASA Exoplanet Archive TAP API** (`cumulative` KOI table). Pinned local snapshots are included in [`data/`](data/) for offline reproducibility:
+The notebook queries the **NASA Exoplanet Archive TAP API** (`cumulative` KOI table). Pinned local snapshots are included in the repository root for offline reproducibility:
 
 | File | Rows | Columns | Purpose |
 | :--- | ---: | ---: | :--- |
-| [`data/koi_cumulative_raw.csv`](data/koi_cumulative_raw.csv) | 9,564 | 15 | Raw NASA Cumulative KOI snapshot matching the notebook's TAP query. |
-| [`data/koi_sample_8000.csv`](data/koi_sample_8000.csv) | 8,000 | 16 | Deterministic stratified working sample (`random_state=42`; `4,048` class `0`, `3,952` class `1`) matching Section 3 of the notebook. |
+| [`koi_cumulative_raw.csv`](koi_cumulative_raw.csv) | 9,564 | 15 | Raw NASA Cumulative KOI snapshot matching the notebook's TAP query. |
+| [`koi_sample_8000.csv`](koi_sample_8000.csv) | 8,000 | 16 | Deterministic stratified working sample (`random_state=42`; `4,048` class `0`, `3,952` class `1`) matching Section 3 of the notebook. |
 
 ### 2.2 Feature Sets: Two-Experiment Design
 
@@ -185,7 +185,7 @@ Five complementary classifiers are evaluated under identical group splits and in
 1. **Top Discrimination Across Both Experiments:** Achieves the highest `PR-AUC`, `ROC-AUC`, `F1`, and `Accuracy` in both the Transit-focused (`PR-AUC = 0.8998`) and Broad retrospective (`PR-AUC = 0.9167`) benchmarks.
 2. **Invariance to Multi-Scale Skewness:** As shown in [Section 3.2](#32-numeric-summary--extreme-skewness), features like `koi_period` (skew `96.46`) and `koi_depth` (skew `5.26`) span orders of magnitude. Tree splits partition quantiles invariant to monotonic transformations, whereas `StandardScaler`-based Logistic Regression (`PR-AUC = 0.6231`) and RBF SVM (`PR-AUC = 0.6880`) struggle on raw transit observables.
 3. **Controlled Regularization:** Shallow depth (`max_depth=4`), L2 leaf penalty (`reg_lambda=2.0`), and 85% row/column subsampling prevent overfitting to rare outliers while modeling interactions such as `koi_period` $\times$ `koi_duration` $\times$ `koi_depth`.
-4. **Early-Screening Portability:** Exporting the 5-feature Transit-focused XGBoost pipeline ([`models/exoplanet_koi_model.joblib`](models/exoplanet_koi_model.joblib)) enables triage directly from light-curve transit fits without requiring downstream stellar characterization.
+4. **Early-Screening Portability:** Exporting the 5-feature Transit-focused XGBoost pipeline ([`exoplanet_koi_model.joblib`](exoplanet_koi_model.joblib)) enables triage directly from light-curve transit fits without requiring downstream stellar characterization.
 
 ---
 
@@ -291,16 +291,14 @@ APALAB/
 ├── README.md                                      # Project documentation, EDA, and model reasoning
 ├── requirements.txt                               # Core Python dependencies
 ├── .gitignore
-├── data/
-│   ├── koi_cumulative_raw.csv                     # Raw NASA Cumulative KOI snapshot (9,564 rows)
-│   └── koi_sample_8000.csv                        # Stratified 8,000-row sample (random_state=42)
-└── models/
-    ├── exoplanet_koi_model.joblib                 # Exported Transit-focused XGBoost pipeline
-    └── exoplanet_koi_model_metadata.json          # Feature schema & export metadata
+├── koi_cumulative_raw.csv                         # Raw NASA Cumulative KOI snapshot (9,564 rows)
+├── koi_sample_8000.csv                            # Stratified 8,000-row sample (random_state=42)
+├── exoplanet_koi_model.joblib                     # Exported Transit-focused XGBoost pipeline
+└── exoplanet_koi_model_metadata.json              # Feature schema & export metadata
 ```
 
 ### Running the Notebook
-- **Google Colab:** Open [`ExoplanetAI_NASA_Kepler_Classification.ipynb`](ExoplanetAI_NASA_Kepler_Classification.ipynb) in Colab and run cells sequentially (use `data/koi_cumulative_raw.csv` or `data/koi_sample_8000.csv` if offline).
+- **Google Colab:** Open [`ExoplanetAI_NASA_Kepler_Classification.ipynb`](ExoplanetAI_NASA_Kepler_Classification.ipynb) in Colab and run cells sequentially (use `koi_cumulative_raw.csv` or `koi_sample_8000.csv` if offline).
 - **Local Jupyter:**
   ```bash
   pip install -r requirements.txt
@@ -315,7 +313,7 @@ APALAB/
 import joblib
 import pandas as pd
 
-artifact = joblib.load("models/exoplanet_koi_model.joblib")
+artifact = joblib.load("exoplanet_koi_model.joblib")
 pipeline = artifact["model"]
 
 observation = pd.DataFrame([{
