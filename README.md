@@ -307,7 +307,9 @@ APALAB/
   jupyter notebook ExoplanetAI_NASA_Kepler_Classification.ipynb
   ```
 
-### Loading the Exported Model Directly in Python
+### Sample Prediction & Output
+
+Load [`exoplanet_koi_model.joblib`](exoplanet_koi_model.joblib) directly in Python to score a new transit observation:
 
 ```python
 import joblib
@@ -324,9 +326,37 @@ observation = pd.DataFrame([{
     "koi_model_snr": 22.5,
 }])
 
+threshold = 0.5
 prob = float(pipeline.predict_proba(observation)[0, 1])
-print(f"Planet-like probability: {prob:.4f}")  # 0.8613
+pred_class = int(prob >= threshold)
+
+result = {
+    "model_name": artifact["model_name"],
+    "predicted_class": pred_class,
+    "predicted_label": (
+        "Confirmed/candidate-like" if pred_class == 1 else "False-positive-like"
+    ),
+    "planet_like_probability": round(prob, 4),
+    "threshold": threshold,
+    "note": "Model estimate of archive-label similarity; not scientific confirmation.",
+}
+print(result)
 ```
+
+**Output:**
+
+```json
+{
+  "model_name": "XGBoost",
+  "predicted_class": 1,
+  "predicted_label": "Confirmed/candidate-like",
+  "planet_like_probability": 0.8613,
+  "threshold": 0.5,
+  "note": "Model estimate of archive-label similarity; not scientific confirmation."
+}
+```
+
+*(For the notebook's built-in placeholder example in Section 14 — `koi_period=10.0`, `koi_impact=0.3`, `koi_duration=3.5`, `koi_depth=500.0`, `koi_model_snr=15.0` — the exported model outputs `planet_like_probability: 0.8809`.)*
 
 ---
 
